@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Calibración Somática — Zoe Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:        #F7F5F0;
+    --surface:   #FFFFFF;
+    --ink:       #1A1814;
+    --ink-muted: #6B6760;
+    --ink-faint: #B0ADA8;
+    --accent:    #2D5A4A;
+    --accent-lt: #EBF2EE;
+    --warn:      #8B3A2A;
+    --warn-lt:   #F9EDE9;
+    --gold:      #7A5C2E;
+    --gold-lt:   #F5EFE3;
+    --border:    rgba(26,24,20,.1);
+    --border-md: rgba(26,24,20,.18);
+    --radius:    12px;
+    --radius-sm: 8px;
+    --serif:     'DM Serif Display', Georgia, serif;
+    --sans:      'DM Sans', system-ui, sans-serif;
+    --trans:     .2s ease;
+  }
+  html { font-size: 16px; scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── LAYOUT ── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: flex; flex-direction: column; }
+  .container { width: 100%; max-width: 560px; margin: 0 auto; padding: 0 1.5rem; }
+  .admin-container { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* ── HEADER ── */
+  .site-header {
+    padding: 2rem 0 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+  .brand {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    letter-spacing: .02em;
+    color: var(--accent);
+  }
+  .brand span { font-style: italic; }
+
+  /* ── TYPOGRAPHY ── */
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .subhead {
+    font-size: .9375rem;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    max-width: 44ch;
+    margin-bottom: 2.5rem;
+  }
+  .eyebrow {
+    font-size: .6875rem;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: .5rem;
+  }
+
+  /* ── FORM ── */
+  .field { margin-bottom: 1.25rem; }
+  label {
+    display: block;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-bottom: .4rem;
+    letter-spacing: .02em;
+  }
+  input[type=text], input[type=email], input[type=tel], input[type=password] {
+    width: 100%;
+    padding: .75rem 1rem;
+    font-family: var(--sans);
+    font-size: .9375rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-md);
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color var(--trans), box-shadow var(--trans);
+  }
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(45,90,74,.1);
+  }
+  .field-error {
+    display: none;
+    font-size: .75rem;
+    color: var(--warn);
+    margin-top: .35rem;
+  }
+  .field-error.show { display: block; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-family: var(--sans);
+    font-size: .875rem;
+    font-weight: 500;
+    padding: .75rem 1.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-md);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background var(--trans), border-color var(--trans), transform .1s;
+    text-decoration: none;
+  }
+  .btn:hover { background: rgba(26,24,20,.05); }
+  .btn:active { transform: scale(.98); }
+  .btn-primary {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .btn-primary:hover { background: #2e2c28; border-color: #2e2c28; }
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-accent:hover { background: #224438; border-color: #224438; }
+  .btn-sm { font-size: .8125rem; padding: .5rem 1rem; }
+  .btn-danger { color: var(--warn); border-color: rgba(139,58,42,.25); }
+  .btn-danger:hover { background: var(--warn-lt); }
+  .btn:disabled { opacity: .35; cursor: default; pointer-events: none; }
+
+  /* ── PROGRESS ── */
+  .progress-track {
+    height: 1px;
+    background: var(--border);
+    border-radius: 1px;
+    margin-bottom: 2.5rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 1px;
+    background: var(--accent);
+    border-radius: 1px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── QUESTION ── */
+  .marker { font-family: var(--serif); font-style: italic; font-size: .875rem; color: var(--accent); margin-bottom: .25rem; }
+  .q-title { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; color: var(--ink); margin-bottom: .75rem; line-height: 1.3; }
+  .premise {
+    font-size: .8125rem;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    padding: .75rem 1rem;
+    border-left: 2px solid var(--accent);
+    background: var(--accent-lt);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin-bottom: 2rem;
+  }
+  .options { display: flex; flex-direction: column; gap: .75rem; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border-md);
+    border-radius: var(--radius);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color var(--trans), background var(--trans), box-shadow var(--trans);
+  }
+  .opt:hover { border-color: var(--accent); box-shadow: 0 2px 12px rgba(45,90,74,.08); }
+  .opt.sel {
+    border-color: var(--accent);
+    background: var(--accent-lt);
+    box-shadow: 0 2px 12px rgba(45,90,74,.1);
+  }
+  .opt-key {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--accent);
+    min-width: 18px;
+    padding-top: 1px;
+    flex-shrink: 0;
+  }
+  .opt-text { font-size: .9375rem; color: var(--ink); line-height: 1.65; }
+  .nav-row { display: flex; align-items: center; justify-content: space-between; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .step-ind { font-size: .8125rem; color: var(--ink-faint); font-weight: 500; }
+
+  /* ── RESULT ── */
+  .result-hero { text-align: center; padding: 3rem 0 2.5rem; }
+  .score-display {
+    font-family: var(--serif);
+    font-size: 5rem;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .score-label { font-size: .8125rem; color: var(--ink-faint); letter-spacing: .08em; margin-top: .5rem; }
+  .divider { height: 1px; background: var(--border); margin: 2rem 0; }
+  .phase-label { font-family: var(--serif); font-style: italic; font-size: .9375rem; color: var(--accent); margin-bottom: .35rem; }
+  .phase-title { font-family: var(--serif); font-size: 2rem; font-weight: 400; color: var(--ink); margin-bottom: 1.25rem; line-height: 1.25; }
+  .phase-body { font-size: .9375rem; color: var(--ink-muted); line-height: 1.8; margin-bottom: 1.75rem; }
+  .protocol-box {
+    background: var(--surface);
+    border: 1px solid var(--border-md);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .protocol-box .eyebrow { margin-bottom: .6rem; }
+  .protocol-text { font-size: .9375rem; color: var(--ink); line-height: 1.75; }
+  .sessions-head { font-size: .6875rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 1rem; }
+  .session-card {
+    background: var(--surface);
+    border: 1px solid var(--border-md);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: .75rem;
+  }
+  .session-card:last-child { margin-bottom: 0; }
+  .session-name { font-size: .9375rem; font-weight: 500; color: var(--ink); margin-bottom: .3rem; }
+  .session-desc { font-size: .875rem; color: var(--ink-muted); line-height: 1.65; }
+  .cta-section {
+    background: var(--ink);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 2rem;
+    text-align: center;
+    margin: 2rem 0 3rem;
+  }
+  .cta-section p { font-size: .9375rem; color: rgba(255,255,255,.7); line-height: 1.65; margin-bottom: 1.25rem; }
+
+  /* ── ADMIN ── */
+  .admin-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 0;
+    margin-bottom: 2.5rem;
+  }
+  .admin-bar-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  .admin-title { font-family: var(--serif); font-size: 1.3rem; font-weight: 400; }
+  .admin-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border-md); border-radius: var(--radius); padding: 1.25rem; }
+  .stat-num { font-family: var(--serif); font-size: 2.25rem; font-weight: 400; color: var(--ink); }
+  .stat-lbl { font-size: .75rem; color: var(--ink-faint); margin-top: .2rem; text-transform: uppercase; letter-spacing: .08em; }
+  .table-wrap { background: var(--surface); border: 1px solid var(--border-md); border-radius: var(--radius); overflow-x: auto; margin-bottom: 3rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th { text-align: left; font-size: .6875rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); padding: .9rem 1rem; white-space: nowrap; }
+  td { padding: .85rem 1rem; color: var(--ink); border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--bg); }
+  .badge {
+    display: inline-block;
+    font-size: .6875rem;
+    font-weight: 500;
+    padding: .25rem .7rem;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .badge-alarma   { background: var(--gold-lt);  color: var(--gold); }
+  .badge-resist   { background: var(--warn-lt);  color: var(--warn); }
+  .badge-agot     { background: #f0eaf4;          color: #5a3472; }
+  .empty-state { text-align: center; padding: 4rem 0; color: var(--ink-faint); font-size: .9375rem; }
+
+  /* ── LOGIN PAGE ── */
+  .login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+  }
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border-md);
+    border-radius: var(--radius);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 380px;
+  }
+  .login-brand { font-family: var(--serif); font-size: 1.2rem; color: var(--accent); margin-bottom: 1.75rem; }
+  .login-brand span { font-style: italic; }
+
+  /* ── FOOTER ── */
+  .page-footer { padding: 1.5rem 0; border-top: 1px solid var(--border); margin-top: auto; }
+  .footer-inner { display: flex; align-items: center; justify-content: space-between; }
+  .footer-brand { font-family: var(--serif); font-style: italic; font-size: .875rem; color: var(--ink-faint); }
+  .footer-link { font-size: .75rem; color: var(--ink-faint); text-decoration: none; cursor: pointer; }
+  .footer-link:hover { color: var(--ink-muted); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp .45s cubic-bezier(.4,0,.2,1) both; }
+  .fade-up-2 { animation: fadeUp .45s .08s cubic-bezier(.4,0,.2,1) both; }
+  .fade-up-3 { animation: fadeUp .45s .16s cubic-bezier(.4,0,.2,1) both; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 600px) {
+    h1 { font-size: 1.75rem; }
+    .score-display { font-size: 3.5rem; }
+    .phase-title { font-size: 1.6rem; }
+    .cta-section { padding: 1.5rem; }
+    td, th { padding: .75rem .75rem; }
+    .stat-num { font-size: 1.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     PÁGINA 1 · LANDING + FORMULARIO
+════════════════════════════════════════ -->
+<div id="p-landing" class="page active">
+  <div class="container">
+    <header class="site-header">
+      <div class="brand">Zoe <span>Lab</span></div>
+    </header>
+
+    <main>
+      <div class="eyebrow fade-up">Protocolo de evaluación somática</div>
+      <h1 class="fade-up-2">¿En qué estado <em>real</em> está tu sistema nervioso?</h1>
+      <p class="subhead fade-up-3">5 marcadores físicos. 3 minutos. Un diagnóstico preciso de tu carga alostática — y el protocolo exacto que tu cuerpo necesita ahora.</p>
+
+      <div style="background:var(--surface);border:1px solid var(--border-md);border-radius:var(--radius);padding:2rem;margin-bottom:2rem" class="fade-up-3">
+        <div class="field">
+          <label for="f-name">Nombre completo</label>
+          <input type="text" id="f-name" placeholder="Tu nombre">
+          <div class="field-error" id="e-name">Por favor ingresa tu nombre</div>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input type="email" id="f-email" placeholder="tu@email.com">
+          <div class="field-error" id="e-email">Ingresa un email válido</div>
+        </div>
+        <div class="field" style="margin-bottom:1.75rem">
+          <label for="f-wa">WhatsApp (con código de país)</label>
+          <input type="tel" id="f-wa" placeholder="+51 999 999 999">
+          <div class="field-error" id="e-wa">Ingresa tu número de WhatsApp</div>
+        </div>
+        <button class="btn btn-primary" onclick="startTest()" style="width:100%;justify-content:center">
+          Iniciar evaluación →
+        </button>
+      </div>
+
+      <p style="font-size:.8125rem;color:var(--ink-faint);text-align:center;line-height:1.6">
+        Tus datos son confidenciales y solo serán usados para enviarte tu resultado y recomendaciones personalizadas.
+      </p>
+    </main>
+  </div>
+
+  <footer class="page-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span class="footer-brand">Zoe Lab</span>
+        <span class="footer-link" onclick="goAdmin()">Administración</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PÁGINA 2 · TEST
+════════════════════════════════════════ -->
+<div id="p-quiz" class="page">
+  <div class="container">
+    <header class="site-header">
+      <div class="brand">Zoe <span>Lab</span></div>
+    </header>
+
+    <main>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog" style="width:20%"></div>
+      </div>
+      <div id="q-body"></div>
+      <div class="nav-row">
+        <div class="step-ind" id="step-txt">Pregunta 1 de 5</div>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn btn-sm" id="btn-prev" onclick="prevQ()" disabled>← Anterior</button>
+          <button class="btn btn-primary btn-sm" id="btn-next" onclick="nextQ()" disabled>Siguiente →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PÁGINA 3 · RESULTADO
+════════════════════════════════════════ -->
+<div id="p-result" class="page">
+  <div class="container">
+    <header class="site-header">
+      <div class="brand">Zoe <span>Lab</span></div>
+    </header>
+
+    <main>
+      <div class="result-hero">
+        <div class="eyebrow">Tu resultado</div>
+        <div class="score-display" id="r-score"></div>
+        <div class="score-label">PUNTOS DE 15</div>
+      </div>
+      <div class="divider"></div>
+      <div id="r-body"></div>
+    </main>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PÁGINA 4 · LOGIN ADMIN
+════════════════════════════════════════ -->
+<div id="p-login" class="page">
+  <div class="login-page">
+    <div class="login-box">
+      <div class="login-brand">Zoe <span>Lab</span> — Administración</div>
+      <div class="field">
+        <label for="admin-pwd">Contraseña</label>
+        <input type="password" id="admin-pwd" placeholder="••••••••"
+          onkeydown="if(event.key==='Enter')doLogin()">
+        <div class="field-error" id="e-pwd">Contraseña incorrecta</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem">
+        <button class="btn btn-primary btn-sm" onclick="doLogin()">Entrar</button>
+        <span class="footer-link" onclick="showPage('p-landing')">← Volver al test</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PÁGINA 5 · PANEL ADMIN
+════════════════════════════════════════ -->
+<div id="p-admin" class="page">
+  <div class="admin-bar">
+    <div class="admin-container">
+      <div class="admin-bar-inner">
+        <div class="admin-title">Panel de respuestas — <em style="font-family:var(--serif);font-style:italic;font-size:1rem;color:var(--accent)">Zoe Lab</em></div>
+        <div class="admin-actions">
+          <button class="btn btn-sm" onclick="loadAdmin()">↺ Actualizar</button>
+          <button class="btn btn-sm" onclick="exportCSV()">↓ Exportar CSV</button>
+          <button class="btn btn-sm btn-danger" onclick="clearAll()">Limpiar datos</button>
+          <button class="btn btn-sm btn-primary" onclick="showPage('p-landing')">Salir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-container">
+    <div class="stat-grid" id="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="st-total">—</div><div class="stat-lbl">Total</div></div>
+      <div class="stat-card"><div class="stat-num" id="st-alarma">—</div><div class="stat-lbl">Alarma</div></div>
+      <div class="stat-card"><div class="stat-num" id="st-resist">—</div><div class="stat-lbl">Resistencia</div></div>
+      <div class="stat-card"><div class="stat-num" id="st-agot">—</div><div class="stat-lbl">Agotamiento</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <div id="resp-body"><div class="empty-state">Cargando...</div></div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* ── CONFIG ── Cambia estos dos valores ── */
+const ADMIN_PWD   = 'Akira0506';           /* contraseña del panel */
+const WA_NUMBER   = '51970455039';         /* número sin + ni espacios */
+const STORAGE_KEY = 'zoelab_v1_responses';
+
+/* ── PREGUNTAS ── */
+const QS = [
+  {
+    marker: 'Marcador 01',
+    title:  'Tensión de la fascia mandibular',
+    premise:'Evaluamos el tono basal del masetero y pterigoideo medial — indicadores primarios de activación crónica del eje HPA y de la vía trigeminal de estrés.',
+    opts:[
+      'Noto que aprieto la mandíbula en momentos puntuales de tensión, pero puedo liberarla con atención consciente.',
+      'Mi mandíbula permanece contraída la mayor parte del día. Solo al final de la noche percibo el esfuerzo acumulado en el cuello y las sienes.',
+      'Amanezco con dolor en la articulación temporomandibular. Los dientes, el cráneo y el cuello forman un sistema de tensión constante del que no tengo control.'
+    ]
+  },
+  {
+    marker: 'Marcador 02',
+    title:  'Profundidad respiratoria diafragmática',
+    premise:'Medimos el grado de dominancia torácica sobre la respiración abdominal — proxy directo del tono del nervio vago y del estado parasimpático basal.',
+    opts:[
+      'Respiro de forma superficial cuando estoy bajo presión, pero en reposo mi abdomen se expande con naturalidad.',
+      'Mi respiración vive en el pecho. Rara vez siento que el aire desciende hasta el abdomen — incluso cuando intento hacerlo conscientemente, el gesto se interrumpe.',
+      'Experimento episodios de falta de aire sin causa cardiovascular aparente. Suspiro de forma involuntaria y frecuente, como si mi cuerpo intentara reiniciar un ciclo respiratorio que se ha olvidado de completarse.'
+    ]
+  },
+  {
+    marker: 'Marcador 03',
+    title:  'Índice de niebla mental y latencia cognitiva',
+    premise:'Evaluamos la neuroinflamación subclínica mediante la calidad de la función ejecutiva, la velocidad de recuperación de información y la claridad del pensamiento convergente.',
+    opts:[
+      'Mi claridad mental fluctúa. Hay momentos de lucidez y momentos en que necesito releer lo que acabo de escribir para entenderlo.',
+      'Opero en un estado de rendimiento funcional, pero con esfuerzo visible. Lo que antes resolvía en minutos ahora me exige más recursos. El pensamiento es nítido solo en las primeras horas — después, se vuelve viscoso.',
+      'Hay una membrana entre yo y mis pensamientos. Olvido palabras en medio de frases, pierdo el hilo de ideas simples y siento que mi mente opera en modo de emergencia mínima, no de claridad.'
+    ]
+  },
+  {
+    marker: 'Marcador 04',
+    title:  'Disrupción del ritmo circadiano',
+    premise:'Analizamos la coherencia entre el ciclo luz-oscuridad y los picos de cortisol — indicadores del desplazamiento de fase del reloj central supraquiasmático.',
+    opts:[
+      'Tengo dificultades para conciliar el sueño en períodos de alta demanda, pero cuando duermo, el descanso es reparador y me levanto sin alarma con regularidad.',
+      'Me despierto entre las 2 y las 4 de la mañana con la mente activa. El sueño es fragmentado y aunque duermo las horas necesarias, no restaura.',
+      'Mi cuerpo ha invertido su ciclo. Siento somnolencia máxima durante el día y activación artificial por la noche. El sueño no me descansa y la vigilia no me renueva.'
+    ]
+  },
+  {
+    marker: 'Marcador 05',
+    title:  'Regulación térmica y variabilidad de la frecuencia cardíaca',
+    premise:'Medimos la respuesta termorregulatoria periférica como reflejo de la capacidad adaptativa del organismo ante la carga alostática acumulada.',
+    opts:[
+      'Noto ocasionalmente las manos frías o el corazón acelerado cuando el nivel de exigencia sube, pero el cuerpo retorna a la línea base en minutos.',
+      'Tengo extremidades frías de forma crónica y una sensación de calor facial intermitente. Me cuesta bajar las pulsaciones incluso en situaciones de reposo absoluto.',
+      'Mi cuerpo ha perdido la capacidad de modular su propia temperatura y ritmo. Sudo sin motivo, siento palpitaciones en quietud y experimento una fragilidad térmica constante.'
+    ]
+  }
+];
+
+/* ── DIAGNÓSTICOS ── */
+const DIAG = {
+  alarma: {
+    phase:    'alarma',
+    range:    '5 – 8 puntos',
+    label:    'Fase de alarma',
+    badge:    'badge-alarma',
+    body:     'Tu sistema nervioso autónomo está en activación simpática aguda. El eje hipotálamo-hipófisis-adrenal responde a estresores identificables con descargas de noradrenalina y cortisol dentro del rango fisiológico normal. La respuesta es proporcional y reversible. Sin intervención, la carga alostática puede instalarse y desplazarte hacia la fase de resistencia en semanas.',
+    protocol: 'Respira en patrón 4-7-8 — inhala 4 segundos, retén 7, exhala 8 — durante 4 ciclos completos antes de cada transición de contexto importante del día. Este patrón activa el nervio vago y reduce el tono simpático basal en minutos.',
+    sessions: [
+      {
+        name: 'Taller de respiración somática y co-regulación grupal',
+        desc: 'Un espacio grupal para reconectar con el ritmo respiratorio natural del cuerpo. Aprenderás herramientas de regulación autónoma que puedes aplicar en tu vida diaria desde la primera sesión.'
+      }
+    ]
+  },
+  resistencia: {
+    phase:    'resistencia',
+    range:    '9 – 12 puntos',
+    label:    'Fase de resistencia',
+    badge:    'badge-resist',
+    body:     'Tu sistema nervioso opera en un estado de compensación crónica. El eje HPA mantiene niveles de cortisol elevados pero ya no suficientes para restaurar el rendimiento. La variabilidad de la frecuencia cardíaca ha descendido. El cuerpo ha aprendido a funcionar bajo carga — pero el coste biológico acumulado es real y medible. No es cansancio: es adaptación forzada al límite.',
+    protocol: 'Implementa un bloque de descarga neural de 20 minutos tras la jornada laboral — sin pantallas, sin audio, sin input cognitivo. La actividad parasimpática necesita silencio estructurado para restaurar la homeostasis. No es opcional: es el mantenimiento mínimo del sistema.',
+    sessions: [
+      { name: 'Taller de respiración somática y co-regulación grupal', desc: 'Punto de entrada al trabajo somático. Herramientas de regulación que el sistema nervioso puede integrar incluso desde un estado de resistencia activa.' },
+      { name: 'Barras de Access Consciousness', desc: 'Sesión individual de contacto suave en 32 puntos craneales. Libera cargas electromagnéticas del sistema nervioso central, generando un estado de reposo profundo que ninguna técnica activa puede inducir.' },
+      { name: 'Sesión 1:1 de regulación somática', desc: 'Trabajo individual, personalizado a tu patrón de tensión específico. Combinamos exploración somática, respiración y diálogo para desactivar los bucles de estrés instalados.' }
+    ]
+  },
+  agotamiento: {
+    phase:    'agotamiento',
+    range:    '13 – 15 puntos',
+    label:    'Fase de agotamiento',
+    badge:    'badge-agot',
+    body:     'Estás en colapso alostático. Las glándulas suprarrenales han agotado su reserva adaptativa. El cortisol ya no sube en respuesta al estrés — el sistema ha perdido la capacidad de movilizar energía de emergencia. La neuroinflamación es activa. El reloj circadiano está desplazado. Lo que experimentas no es estrés: es el colapso funcional de múltiples sistemas regulatorios simultáneos.',
+    protocol: 'La única palanca de entrada es el sueño profundo restaurado. Esta noche: habitación entre 17–19 °C, oscuridad total, sin exposición a pantallas 90 minutos antes. Mañana: exposición a luz natural en los primeros 30 minutos tras despertar para anclar el cortisol matutino. El resto se construye desde aquí.',
+    sessions: [
+      { name: 'Taller de respiración somática y co-regulación grupal', desc: 'El punto de partida. En grupo, el sistema nervioso co-regula — la presencia de otros cuerpos en reposo es ya terapéutica para un sistema en agotamiento.' },
+      { name: 'Barras de Access Consciousness', desc: 'Prioritario en esta fase. La sesión induce un estado de reposo tan profundo que el sistema nervioso puede comenzar a descargar años de tensión acumulada en un solo encuentro.' },
+      { name: 'Sesión 1:1 de regulación somática', desc: 'Acompañamiento individual sostenido. Construimos juntos un protocolo de recuperación real, adaptado a la profundidad de tu agotamiento actual.' }
+    ]
+  }
+};
+
+/* ── STATE ── */
+let currentQ = 1;
+let answers  = {};
+let userData = {};
+
+/* ── NAVIGATION ── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ── LANDING ── */
+function startTest() {
+  const name  = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const wa    = document.getElementById('f-wa').value.trim();
+
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  document.getElementById('e-name').classList.toggle('show', !name);
+  document.getElementById('e-email').classList.toggle('show', !emailOk);
+  document.getElementById('e-wa').classList.toggle('show', !wa);
+  if (!name || !emailOk || !wa) return;
+
+  userData  = { name, email, wa, ts: new Date().toISOString() };
+  answers   = {};
+  currentQ  = 1;
+  renderQ();
+  showPage('p-quiz');
+}
+
+/* ── QUIZ ── */
+function renderQ() {
+  const q = QS[currentQ - 1];
+  document.getElementById('prog').style.width = (currentQ / 5 * 100) + '%';
+  document.getElementById('step-txt').textContent = 'Pregunta ' + currentQ + ' de 5';
+  document.getElementById('btn-prev').disabled = currentQ === 1;
+  document.getElementById('btn-next').disabled = !answers[currentQ];
+  document.getElementById('btn-next').textContent = currentQ === 5 ? 'Ver mi diagnóstico →' : 'Siguiente →';
+
+  document.getElementById('q-body').innerHTML = `
+    <div class="marker fade-up">${q.marker}</div>
+    <div class="q-title fade-up-2">${q.title}</div>
+    <div class="premise fade-up-2">${q.premise}</div>
+    <div class="options fade-up-3">
+      ${q.opts.map((o, i) => `
+        <div class="opt${answers[currentQ] === i + 1 ? ' sel' : ''}" onclick="selectOpt(${i + 1})">
+          <span class="opt-key">${['a','b','c'][i]}</span>
+          <span class="opt-text">${o}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+function selectOpt(pts) {
+  answers[currentQ] = pts;
+  renderQ();
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQ() {
+  if (!answers[currentQ]) return;
+  if (currentQ === 5) { showResult(); return; }
+  currentQ++;
+  renderQ();
+  window.scrollTo(0, 0);
+}
+
+function prevQ() {
+  if (currentQ > 1) { currentQ--; renderQ(); window.scrollTo(0, 0); }
+}
+
+/* ── RESULT ── */
+function showResult() {
+  const score = Object.values(answers).reduce((a, b) => a + b, 0);
+  const d = score <= 8 ? DIAG.alarma : score <= 12 ? DIAG.resistencia : DIAG.agotamiento;
+
+  document.getElementById('r-score').textContent = score;
+
+  const sessHTML = d.sessions.map(s => `
+    <div class="session-card">
+      <div class="session-name">${s.name}</div>
+      <div class="session-desc">${s.desc}</div>
+    </div>`).join('');
+
+  document.getElementById('r-body').innerHTML = `
+    <div class="phase-label fade-up">${d.range}</div>
+    <div class="phase-title fade-up-2">${d.label}</div>
+    <div class="phase-body fade-up-2">${d.body}</div>
+    <div class="protocol-box fade-up-3">
+      <div class="eyebrow">Protocolo de calibración</div>
+      <div class="protocol-text">${d.protocol}</div>
+    </div>
+    <div style="margin-top:1.75rem" class="fade-up-3">
+      <div class="sessions-head">Sesiones recomendadas para tu fase</div>
+      ${sessHTML}
+    </div>
+    <div class="cta-section fade-up-3">
+      <p>Zoe puede acompañarte en este proceso.<br>Escríbele directamente y coordina tu primera sesión.</p>
+      <button class="btn btn-accent" onclick="contactWA()" style="width:100%;justify-content:center">
+        Escribir a Zoe por WhatsApp →
+      </button>
+    </div>`;
+
+  saveResponse(score, d);
+  showPage('p-result');
+}
+
+function contactWA() {
+  const msg = encodeURIComponent('Hola Zoe, acabo de hacer el test de calibración somática y me gustaría saber más sobre las sesiones.');
+  window.open('https://wa.me/' + WA_NUMBER + '?text=' + msg, '_blank');
+}
+
+/* ── STORAGE ── */
+function getAll() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e) { return []; }
+}
+
+function saveResponse(score, d) {
+  const all = getAll();
+  all.push({ ...userData, score, phase: d.phase, label: d.label });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(all)); } catch(e) {}
+}
+
+/* ── ADMIN ── */
+function goAdmin() { showPage('p-login'); setTimeout(() => document.getElementById('admin-pwd').focus(), 100); }
+
+function doLogin() {
+  const pwd = document.getElementById('admin-pwd').value;
+  if (pwd === ADMIN_PWD) {
+    document.getElementById('e-pwd').classList.remove('show');
+    document.getElementById('admin-pwd').value = '';
+    loadAdmin();
+    showPage('p-admin');
+  } else {
+    document.getElementById('e-pwd').classList.add('show');
+  }
+}
+
+function loadAdmin() {
+  const all = getAll();
+  const alarma  = all.filter(r => r.phase === 'alarma').length;
+  const resist  = all.filter(r => r.phase === 'resistencia').length;
+  const agot    = all.filter(r => r.phase === 'agotamiento').length;
+
+  document.getElementById('st-total').textContent  = all.length;
+  document.getElementById('st-alarma').textContent = alarma;
+  document.getElementById('st-resist').textContent = resist;
+  document.getElementById('st-agot').textContent   = agot;
+
+  if (all.length === 0) {
+    document.getElementById('resp-body').innerHTML = '<div class="empty-state">Aún no hay respuestas registradas.</div>';
+    return;
+  }
+
+  const rows = all.slice().reverse().map(r => {
+    const date  = new Date(r.ts).toLocaleDateString('es-PE', { day:'2-digit', month:'2-digit', year:'2-digit' });
+    const badge = r.phase === 'alarma' ? 'badge-alarma' : r.phase === 'resistencia' ? 'badge-resist' : 'badge-agot';
+    return `<tr>
+      <td>${escHtml(r.name)}</td>
+      <td style="color:var(--ink-muted)">${escHtml(r.email)}</td>
+      <td style="color:var(--ink-muted)">${escHtml(r.wa)}</td>
+      <td style="text-align:center;font-weight:500">${r.score}</td>
+      <td><span class="badge ${badge}">${escHtml(r.label)}</span></td>
+      <td style="color:var(--ink-faint)">${date}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('resp-body').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>Nombre</th><th>Email</th><th>WhatsApp</th>
+        <th style="text-align:center">Pts</th><th>Fase</th><th>Fecha</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function exportCSV() {
+  const all = getAll();
+  if (!all.length) { alert('No hay datos para exportar.'); return; }
+  const header = 'Nombre,Email,WhatsApp,Puntaje,Fase,Fecha\n';
+  const rows   = all.map(r =>
+    `"${r.name}","${r.email}","${r.wa}",${r.score},"${r.label}","${new Date(r.ts).toLocaleDateString('es-PE')}"`
+  ).join('\n');
+  const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = 'zoelab_respuestas_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+function clearAll() {
+  if (!confirm('¿Eliminar todos los registros? Esta acción no se puede deshacer.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  loadAdmin();
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
